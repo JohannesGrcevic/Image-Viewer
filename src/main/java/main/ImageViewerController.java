@@ -3,20 +3,28 @@ package main;
 import javafx.embed.swing.SwingFXUtils;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.scene.Scene;
 import javafx.scene.SnapshotParameters;
 import javafx.scene.control.*;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuItem;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.control.TextArea;
 import javafx.scene.effect.ColorAdjust;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.image.PixelReader;
 import javafx.scene.image.WritableImage;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.paint.Color;
 import javafx.stage.FileChooser;
+import javafx.stage.Stage;
+
 import utils.ColorSeparator;
 
 import javax.imageio.ImageIO;
 import javax.swing.*;
+
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.File;
@@ -226,6 +234,73 @@ public class ImageViewerController implements Initializable {
     }
 
     @FXML
+    private void displayColourHistogram() {
+        if (imageFile == null) {
+            Alert alert = new Alert(Alert.AlertType.WARNING);
+            alert.setTitle("Color Histogram");
+            alert.setHeaderText("No image loaded");
+            alert.setContentText("Open an image first, then try displaying the colour histogram.");
+            alert.showAndWait();
+            return;
+        }
+
+        Stage histogramStage = new Stage();
+        histogramStage.setTitle("Colour Histogram - " + imageFile.getName());
+
+        TextArea textArea = new TextArea();
+        textArea.setEditable(false);
+        textArea.setWrapText(true);
+
+        int width = (int) imageView.getFitWidth();
+        int height = (int) imageView.getFitHeight();
+
+        StringBuilder histogram = new StringBuilder();
+        histogram.append("COLOUR HISTOGRAM\n\n");
+        histogram.append("Image: ").append(imageFile.getName()).append("\n");
+        histogram.append("Size: ").append(width).append(" x ").append(height).append("\n");
+        histogram.append("Total pixels: ").append(width * height).append("\n\n");
+
+        histogram.append("Colour Distribution:\n\n");
+
+        int samples = 0;
+        int redCount = 0, greenCount = 0, blueCount = 0;
+
+        PixelReader reader = imageView.getImage().getPixelReader();
+        for (int y = 0; y < height; y += 10) {
+            for (int x = 0; x < width; x += 10) {
+                Color color = reader.getColor(x, y);
+
+                double r = color.getRed();
+                double g = color.getGreen();
+                double b = color.getBlue();
+
+                if (r > g && r > b) redCount++;
+                else if (g > r && g > b) greenCount++;
+                else if (b > r && b > g) blueCount++;
+
+                samples++;
+            }
+        }
+
+        histogram.append(String.format("Red dominant:   %d pixels (%.1f%%)\n",
+                redCount, (redCount * 100.0 / samples)));
+        histogram.append(String.format("Green dominant: %d pixels (%.1f%%)\n",
+                greenCount, (greenCount * 100.0 / samples)));
+        histogram.append(String.format("Blue dominant:  %d pixels (%.1f%%)\n",
+                blueCount, (blueCount * 100.0 / samples)));
+
+        textArea.setText(histogram.toString());
+
+        ScrollPane scrollPane = new ScrollPane(textArea);
+        scrollPane.setFitToWidth(true);
+        scrollPane.setFitToHeight(true);
+
+        Scene scene = new Scene(scrollPane, 400, 300);
+        histogramStage.setScene(scene);
+        histogramStage.show();
+    }
+
+    @FXML
     private void quitApplication() {
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
         alert.setTitle("Quit Application");
@@ -278,7 +353,7 @@ public class ImageViewerController implements Initializable {
         if ("jpg".equals(fileExtensionFormat) && bufferedImage.getColorModel().hasAlpha()) {
             BufferedImage rgb = new BufferedImage(bufferedImage.getWidth(), bufferedImage.getHeight(), BufferedImage.TYPE_INT_RGB);
             Graphics2D g = rgb.createGraphics();
-            g.setColor(Color.WHITE);
+            g.setColor(java.awt.Color.WHITE);
             g.fillRect(0, 0, rgb.getWidth(), rgb.getHeight());
             g.drawImage(bufferedImage, 0, 0, null);
             g.dispose();

@@ -30,6 +30,7 @@
                   <MenuItem mnemonicParsing="false" onAction="#resizeImage" text="Resize Preview" />
                   <MenuItem fx:id="menuItemGrayscale" mnemonicParsing="false" onAction="#createGrayscale" text="Make Grayscale" />
                   <MenuItem mnemonicParsing="false" onAction="#displayRGBChannels" text="Show RGB Channels" />
+                  <MenuItem mnemonicParsing="false" onAction="#displayColourHistogram" text="Show Colour Histogram" />
                </items>
             </Menu>
           <Menu mnemonicParsing="false" text="Help">
