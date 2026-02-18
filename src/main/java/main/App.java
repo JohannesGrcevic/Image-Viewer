@@ -18,6 +18,7 @@ public class App extends Application {
     @Override
     public void start(Stage stage) throws IOException {
         scene = new Scene(loadFXML("imageViewer"), 1280, 720);
+        stage.setTitle("Image Viewer");
         stage.setScene(scene);
         stage.show();
         stage.setResizable(false);
